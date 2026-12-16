@@ -1,0 +1,16 @@
+- [x] 1. Project setup: Laravel 11, Breeze, Tailwind, Alpine, packages, .env.example, timezone
+- [x] 2. Migrations, models, idempotent admin-only seeder (no dummy data), roles, middleware, user_number
+- [x] 3. Password component with long-press eye, used on all password fields
+- [x] 4. Readable URLs under /logbook, redirects, dynamic page titles
+- [x] 5. Account Settings (editable name, email, password), forgot password, default-password notice, audit log base
+- [x] 6. Logbook page (ruled notebook design), filters, pagination, policies
+- [x] 7. Add/Edit Time modal with confirmation dialogs
+- [x] 8. Leave/Excuse/Absent with 15-500 word reason and clickable dash popup
+- [x] 9. Admin Work Period settings (global and per-user start/end) with WorkPeriodService
+- [x] 10. Holidays / Non-working days / adjustments (admin) and logbook banners
+- [x] 11. HoursCalculator, user dashboard, admin dashboard
+- [x] 12. Exports: Word, PDF, Excel (logbook look, reasons, holidays, hours summary)
+- [x] 13. Admin users management, audit log page, deactivate and reset password
+- [x] 14. Full test pass, responsive check, README (setup: composer install, npm install, .env, php artisan migrate:fresh --seed, npm run build, php artisan serve), final assumptions list
+- [x] 15. Update absence reason validation, live counter, messages, docs and boundary tests to 15–500 words.
+- [x] 16. Default afternoon check-in and check-out to PM with independent, editable AM/PM selectors.
