@@ -22,12 +22,13 @@ if (config) {
 
 export default function calendarChange() {
     return {
-        busy: false, error: '', affected: 0, token: '', decision: '',
+        summary: '', busy: false, error: '', affected: 0, token: '', decision: '',
         async submit(form, confirm = false) {
             if (this.busy) return;
             this.busy = true;
             this.error = '';
             const data = new FormData(form);
+            this.summary = ['title','date','start_date','end_date'].map(key => data.get(key)).filter(Boolean).join(' · ');
             if (confirm) {
                 data.set('confirmation', this.token);
                 if (this.decision) data.set('decision', this.decision);
@@ -37,6 +38,9 @@ export default function calendarChange() {
                 const result = await res.json();
                 if (!res.ok) throw new Error(result.message || 'Unable to apply changes.');
                 if (result.saved) {
+                    if (!form.hasAttribute('data-period')) {
+                        try { sessionStorage.setItem('calendar-saved', '1'); } catch {}
+                    }
                     location.reload();
                     return;
                 }
@@ -48,6 +52,12 @@ export default function calendarChange() {
             } catch (e) {
                 this.$refs.confirm.close();
                 this.error = e.message;
+                const toast = document.createElement('p');
+                toast.dataset.toast = '';
+                toast.setAttribute('role', 'alert');
+                toast.textContent = this.error;
+                (form.closest('dialog') || document.body).append(toast);
+                setTimeout(() => toast.remove(), 4000);
             } finally {
                 this.busy = false;
             }

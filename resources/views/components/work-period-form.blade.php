@@ -17,11 +17,12 @@
             @endforeach
         </div>
         <p role="alert" x-text="error" class="text-rose-700"></p>
-        @if($person)<button type="button" class="mr-4" @click="$el.closest('dialog').close()">Cancel</button>@endif
-        <button class="rounded-lg bg-blue-950 px-5 py-2 text-white" :disabled="busy">Save</button>
+        @if($person)<footer class="dialog-footer"><button type="button" class="mr-4" @click="$el.closest('dialog').close()">Cancel</button>@endif
+        <button class="rounded-lg bg-blue-950 px-5 py-2 text-white" :disabled="busy">Save</button>@if($person)</footer>@endif
     </form>
     <dialog x-ref="confirm" class="w-[94%] max-w-md space-y-4 rounded-xl p-6 text-blue-950 backdrop:bg-blue-950/50">
         <h2 class="text-lg font-bold">Are you sure you want to save these changes?</h2>
+        <p x-text="summary"></p>
         <p x-text="error" class="text-rose-700"></p>
         <div x-show="affected" class="space-y-3 rounded-lg bg-amber-50 p-4">
             <p><strong x-text="affected"></strong> records will be marked “Outside work period”.</p>

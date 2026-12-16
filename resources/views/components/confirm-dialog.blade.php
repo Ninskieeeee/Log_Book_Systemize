@@ -1,6 +1,7 @@
-@props(['removal'=>'This will delete the time entry.'])
+@props(['summary'=>'Update this account.','removal'=>'This will delete the time entry.'])
 <dialog x-ref="confirmation" aria-label="Confirm change" class="w-[92%] max-w-sm rounded-2xl p-6 shadow-xl backdrop:bg-slate-950/50">
     <p class="text-lg font-semibold text-blue-950">Are you sure you want to save these changes?</p>
+    <p class="mt-2" x-show="!deleting">{{ $summary }}</p>
     <p x-show="deleting" class="mt-2 text-sm font-semibold text-rose-700">{{ $removal }}</p>
     <div class="mt-6 flex justify-end gap-3">
         <button type="button" autofocus class="px-3" @click="$refs.confirmation.close()">Cancel</button>

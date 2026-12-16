@@ -1,7 +1,6 @@
 <x-app-layout>
-    <div data-work-calendar="{{ json_encode($calendar->picker()) }}" class="mx-auto max-w-7xl px-3 py-7 sm:px-6 lg:px-8">
-        <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
-            <h1 class="text-3xl font-bold tracking-tight text-blue-950">Logbook</h1>
+    <div data-work-calendar="{{ json_encode($calendar->picker()) }}" class="space-y-4 mx-auto max-w-7xl px-3 py-7 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-sm text-slate-600">Manila time · {{ now()->format('D, M j, Y') }}</span>
         </div>
         @if(!$min)
@@ -12,9 +11,10 @@
         @else
         <p class="mb-4 font-semibold text-blue-950">{{ $periods->label($viewer,'(no end date)') }}</p>
         @include('logbook.downloads')
-        @if(session('notice'))<p role="status" class="mb-4 text-emerald-800">{{ session('notice') }}</p>@endif
+        @if(session('notice'))<p data-toast role="status" class="mb-4 text-emerald-800">{{ session('notice') }}</p>@endif
         @if(!old('date') && $errors->any())<p role="alert" class="mb-4 text-rose-700">{{ $errors->first() }}</p>@endif
-        <form method="post" action="{{ route('logbook.filter') }}"  class="mb-6 grid grid-cols-2 items-end gap-3 text-sm font-semibold text-slate-700 lg:grid-cols-[1fr_1fr_2fr_auto_auto]">
+        <x-filters>
+        <form method="post" action="{{ route('logbook.filter') }}"  class="grid grid-cols-2 items-end gap-3 text-sm font-semibold text-slate-700 lg:grid-cols-[1fr_1fr_2fr_auto_auto]">
             @csrf
             @foreach(['from'=>$start,'to'=>$end] as $key=>$limit)
                 <label class="min-w-0">{{ ucfirst($key) }}
@@ -27,11 +27,17 @@
             <button class="rounded-lg bg-blue-950 px-5 py-2.5 text-white">Apply filters</button>
             <a class="px-3 py-2.5 text-center" href="{{ route('logbook') }}">Reset</a>
         </form>
+        </x-filters>
         <p class="mb-3 text-xs text-slate-600">Date picker markings · <span class="text-rose-700">Red for closed dates</span> · <span class="text-amber-800">Amber for partial closures</span></p>
         @if($people->isEmpty())
-            <p class="rounded-xl bg-white p-8 text-center">No matching users.</p>
+            <x-empty-state message="No matching users." :href="route('logbook')" />
         @else
-            <div class="overflow-x-auto rounded-xl border border-slate-300 bg-[#fffefa] shadow-sm" tabindex="0" role="region" aria-label="Attendance by date">
+            <div x-data="{table:false}" :class="table && 'table-mode'" class="notebook">
+            <div class="mb-3 flex items-center justify-between sm:hidden">
+                <h2>Daily records</h2>
+                <x-button small variant="secondary" @click="table=!table" x-bind:aria-pressed="table" x-text="table?'Card view':'Table view'">Table view</x-button>
+            </div>
+            <div class="ledger-window overflow-x-auto rounded-xl border border-slate-300 bg-white" tabindex="0" role="region" aria-label="Attendance by date">
                 <table class="ledger w-full min-w-[900px] border-collapse text-center">
                     <thead class="bg-rose-50 text-xs font-bold tracking-widest text-rose-700">
                         <tr>
@@ -40,8 +46,8 @@
                             @endforeach
                         </tr>
                     </thead>
-                    <tbody class="text-xl text-blue-950">
-                        @foreach($days as $day)
+                    @foreach($days as $day)
+                    <tbody class="text-xl text-blue-950" data-day="{{ date('D, M j, Y',strtotime($day)) }}">
                             @unless($loop->first)<tr aria-hidden="true"><td colspan="6" class="h-4 bg-blue-50/50"></td></tr>@endunless
                             @php $blocked = $calendar->blocked($day); @endphp
                             @include('logbook.calendar-banner')
@@ -62,13 +68,13 @@
                                         }
                                     }
                                 @endphp
-                                <tr @class(['bg-amber-50'=>$own,'bg-slate-100 text-slate-500'=>(bool)$outside])>
+                                <tr @class(['person-row','bg-blue-50/50'=>$own,'bg-slate-100 text-slate-500'=>(bool)$outside])>
                                     <td class="w-36">{{ $loop->first ? date('m/d/Y', strtotime($day)) : '' }}</td>
                                     <th scope="row" class="px-4 text-left font-normal">
-                                        <div class="flex items-center justify-between gap-4">
-                                            <span class="min-w-32 break-words">{{ $person->name }}</span>
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <span class="min-w-0 break-words">{{ $person->name }}</span>
                                             @if($outside)
-                                                <span class="font-sans text-xs">{{ $record ? 'Outside work period' : (!$periods->effectiveStart($person) || $day < $periods->effectiveStart($person) ? 'Not started' : 'Period ended') }}</span>
+                                                <x-badge>{{ $record ? 'Outside work period' : (!$periods->effectiveStart($person) || $day < $periods->effectiveStart($person) ? 'Not started' : 'Period ended') }}</x-badge>
                                             @elseif($calendar->flagged($record))<span class="font-sans text-xs text-amber-800">Logged on non-working day</span>@endif
                                             @if($own && $day <= today()->toDateString() && count($blocked) < 2 && !$hasDayEntry)
                                                 <span role="status" class="shrink-0 rounded-full bg-amber-100 px-2 py-1 font-sans text-xs font-semibold text-amber-900">Time entry needed</span>
@@ -89,9 +95,10 @@
                                     @endforeach
                                 </tr>
                             @endforeach
-                        @endforeach
                     </tbody>
+                    @endforeach
                 </table>
+            </div>
             </div>
             <div class="mt-5">{{ $days->links() }}</div>
         @endif

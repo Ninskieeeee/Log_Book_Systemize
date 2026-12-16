@@ -11,8 +11,12 @@ export default {
 
     theme: {
         extend: {
+            colors: { navy: '#182854', accent: '#f26d91' },
+            borderRadius: { control: '10px', card: '12px' },
+            maxWidth: { page: '1200px' },
+            fontSize: { body: ['14px', '1.5'], section: ['16px', '1.5'] },
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Inter', ...defaultTheme.fontFamily.sans],
             },
         },
     },

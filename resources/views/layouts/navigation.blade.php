@@ -1,133 +1,70 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
-    @php($pendingWorkdayRequests = auth()->user()->role === 'admin' ? \App\Models\WorkdayChangeRequest::where('status', 'pending')->count() : 0)
-    <!-- Primary Navigation Menu -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <!-- Logo -->
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
-                    </a>
-                </div>
-
-                <!-- Navigation Links -->
-                <div class="hidden space-x-5 sm:-my-px lg:ms-6 lg:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('logbook')" :active="request()->routeIs('logbook')">
-                        {{ __('Logbook') }}
-                    </x-nav-link>
-                @if(auth()->user()->role === 'user')
-                    <x-nav-link :href="route('hours')" :active="request()->routeIs('hours')">My hours</x-nav-link>
-                    <x-nav-link :href="route('workday-requests.index')" :active="request()->routeIs('workday-requests.index')">Workday requests</x-nav-link>
-                @endif
-                @if(auth()->user()->role === 'admin')
-                    <x-nav-link :href="route('admin.users')" :active="request()->routeIs('admin.users')">Users</x-nav-link>
-                    <x-nav-link :href="route('calendar.index')" :active="request()->routeIs('calendar.*')">Calendar</x-nav-link>
-                    <x-nav-link :href="route('workday-requests.admin')" :active="request()->routeIs('workday-requests.admin')">
-                        Workday requests @if($pendingWorkdayRequests)<span class="ml-1 rounded-full bg-rose-100 px-2 py-0.5 text-xs text-rose-800">{{ $pendingWorkdayRequests }}</span>@endif
-                    </x-nav-link>
-                    <x-nav-link :href="route('period.edit')" :active="request()->routeIs('period.*')">Work period</x-nav-link>
-                    <x-nav-link :href="route('admin.audit')" :active="request()->routeIs('admin.audit')">Audit log</x-nav-link>
-                @endif
-                </div>
-            </div>
-
-            <!-- Settings Dropdown -->
-            <div class="hidden lg:flex lg:items-center lg:ms-4">
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                            <span class="max-w-40 truncate">{{ Auth::user()->name }}</span><span class="ms-1 whitespace-nowrap">· {{ Auth::user()->accountLabel() }}</span>
-
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                        </button>
-                    </x-slot>
-
-                    <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Account Settings') }}
-                        </x-dropdown-link>
-
-                        <!-- Authentication -->
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form>
-                    </x-slot>
-                </x-dropdown>
-            </div>
-
-            <!-- Hamburger -->
-            <div class="-me-2 flex items-center lg:hidden">
-                <button aria-label="Navigation menu" :aria-expanded="open" @click="open = ! open" class="inline-flex items-center justify-center p-3 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
+@php
+    $admin = auth()->user()->role === 'admin';
+    $pending = $admin ? \App\Models\WorkdayChangeRequest::where('status','pending')->count() : 0;
+    $mainLinks = [
+        ['Dashboard','home','dashboard'], ['Logbook','book','logbook'],
+        ['Calendar','calendar',$admin?'calendar.index':'workday-requests.index'],
+    ];
+    if (!$admin) $mainLinks[] = ['My Hours','clock','hours'];
+    $adminLinks = $admin ? [
+        ['Users','users','admin.users'], ['Workday requests','swap','workday-requests.admin'],
+        ['Work period','clock','period.edit'], ['Audit log','audit','admin.audit'],
+    ] : [];
+    $tabs = [...$mainLinks, $admin ? $adminLinks[0] : ['Profile','profile','profile.edit']];
+    $current = fn ($route) => request()->routeIs($route)
+        || ($route==='dashboard' && request()->routeIs('admin.dashboard'))
+        || ($route==='admin.users' && request()->routeIs('admin.summary'));
+    $title = match(request()->route()->getName()){
+        'profile.edit'=>'Account Settings','admin.summary'=>'User summary','period.edit'=>'Work Period Settings',
+        'calendar.index'=>'Calendar Adjustments','workday-requests.admin'=>'Workday change requests',
+        'workday-requests.index'=>'Calendar','admin.users'=>'User accounts','admin.audit'=>'Audit log',
+        'logbook'=>'Logbook','hours'=>'My Hours',default=>'Dashboard',
+    };
+@endphp
+<div x-data="{wide:false}" @keydown.escape.window="wide=false" @resize.window="wide=false">
+    <div class="fixed inset-0 z-30 bg-navy/25" x-cloak x-show="wide" @click="wide=false"></div>
+    <aside class="sidebar" :class="wide && 'expanded'">
+        <div class="flex min-h-16 items-center gap-2 px-2">
+            <a href="{{ route('dashboard') }}" aria-label="Digital Logbook" class="hidden items-center gap-2 text-base font-semibold lg:flex"><x-application-logo class="h-9 w-9"/>Digital Logbook</a>
+            <button class="flex min-h-11 min-w-11 items-center gap-2 lg:hidden" aria-label="Toggle sidebar" :aria-expanded="wide" @click="wide=!wide">
+                <x-icon name="menu"/><span x-cloak x-show="wide" class="font-semibold">Digital Logbook</span>
+            </button>
         </div>
-    </div>
-
-    <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden lg:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('logbook')" :active="request()->routeIs('logbook')">
-                {{ __('Logbook') }}
-            </x-responsive-nav-link>
-                @if(auth()->user()->role === 'user')
-                    <x-responsive-nav-link :href="route('hours')" :active="request()->routeIs('hours')">My hours</x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('workday-requests.index')" :active="request()->routeIs('workday-requests.index')">Workday requests</x-responsive-nav-link>
+        <nav aria-label="Main navigation" class="flex-1 space-y-1 overflow-y-auto py-3">
+            @foreach(['Main'=>$mainLinks,'Admin'=>$adminLinks] as $group=>$links)
+                @if($links)
+                    <p class="rail-label px-3 pb-2 pt-4 text-xs font-semibold uppercase tracking-widest text-slate-500">{{ $group }}</p>
+                    @foreach($links as [$label,$icon,$route])
+                        <x-nav-item :label="$label" :icon="$icon" :route="$route" :active="$current($route)" :count="$icon==='swap'?$pending:0"/>
+                    @endforeach
                 @endif
-                @if(auth()->user()->role === 'admin')
-                    <x-responsive-nav-link :href="route('admin.users')" :active="request()->routeIs('admin.users')">Users</x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('calendar.index')" :active="request()->routeIs('calendar.*')">Calendar</x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('workday-requests.admin')" :active="request()->routeIs('workday-requests.admin')">
-                        Workday requests @if($pendingWorkdayRequests)<span class="ml-1 rounded-full bg-rose-100 px-2 py-0.5 text-xs text-rose-800">{{ $pendingWorkdayRequests }}</span>@endif
-                    </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('period.edit')" :active="request()->routeIs('period.*')">Work period</x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('admin.audit')" :active="request()->routeIs('admin.audit')">Audit log</x-responsive-nav-link>
-                @endif
-        </div>
-
-        <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            <div class="px-4">
-                <div class="break-words font-medium text-base text-gray-800">{{ Auth::user()->name }} · {{ Auth::user()->accountLabel() }}</div>
-                <div class="break-words font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
-            </div>
-
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Account Settings') }}
-                </x-responsive-nav-link>
-
-                <!-- Authentication -->
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
-                </form>
-            </div>
-        </div>
-    </div>
-</nav>
+            @endforeach
+        </nav>
+        <div class="border-t py-3"><x-account-menu side /></div>
+    </aside>
+</div>
+<div class="workspace sticky top-0 z-20 border-b bg-white">
+    <x-page-header :title="$title" class="topline">
+        <x-application-logo class="order-first h-8 w-8 shrink-0 sm:hidden"/>
+        <x-account-menu/>
+    </x-page-header>
+</div>
+<div x-data class="sm:hidden">
+    <nav aria-label="Mobile navigation" class="tabs">
+        @foreach($tabs as [$label,$icon,$route])
+            <x-nav-item :label="$label" :icon="$icon" :route="$route" :active="$current($route)" />
+        @endforeach
+        @if($admin)
+            <x-nav-item label="More" icon="more" :active="request()->routeIs('period.*','admin.audit','workday-requests.admin','profile.edit')" @click="$refs.more.showModal()" aria-haspopup="dialog"/>
+        @endif
+    </nav>
+    @if($admin)
+        <x-modal x-ref="more" aria-label="More options">
+            <div class="flex items-center justify-between"><h2>More</h2><button class="grid w-11 place-items-center" aria-label="Close" @click="$refs.more.close()"><x-icon name="close"/></button></div>
+            @foreach(array_slice($adminLinks,1) as [$label,$icon,$route])
+                <x-nav-item :label="$label" :icon="$icon" :route="$route" :active="$current($route)" :count="$icon==='swap'?$pending:0"/>
+            @endforeach
+            <div class="mt-2 border-t pt-2">@include('layouts.account-links')</div>
+        </x-modal>
+    @endif
+</div>

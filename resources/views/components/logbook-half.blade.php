@@ -5,6 +5,9 @@
 @endphp
 @foreach(['in','out'] as $part)
     <td class="w-28" x-data>
+        @if($part==='in' && $record && ($status!=='present' || $record->{$half.'_in'}))
+            <x-badge class="cell-badge" :tone="match($status){'present'=>'success','absent'=>'danger',default=>'warning'}">{{ ucfirst($status) }}</x-badge>
+        @endif
         @if($status === 'present')
             @php($time = $record?->{$half.'_'.$part})
             {{ $time ? date($half === 'pm' && (int) $time < 12 ? 'g:i A' : 'g:i', strtotime($time)) : '' }}

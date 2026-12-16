@@ -40,6 +40,6 @@
         @if($record)
             <form x-ref="remove" method="POST" action="{{ $url }}">@csrf @method('DELETE')</form>
         @endif
-        <x-confirm-dialog :removal="$blocked ? 'Only the open half will be cleared.' : 'This will delete the time entry.'" />
+        <x-confirm-dialog summary="Save attendance for {{ $day }}." :removal="$blocked ? 'Only the open half will be cleared.' : 'This will delete the time entry.'" />
     </dialog>
 </div>

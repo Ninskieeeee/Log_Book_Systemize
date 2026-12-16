@@ -1,8 +1,9 @@
 <x-app-layout>
     <div class="mx-auto max-w-4xl space-y-5 px-4 py-8 text-blue-950">
-        <h1 class="text-2xl font-bold">Request a workday change</h1>
+        <x-month-calendar :calendar="app(\App\Services\WorkCalendar::class)" />
+        <h2>Workday requests</h2>
         <p class="text-slate-600">Request a date to close and a currently closed date to open as a make-up workday. Both dates must be in the same Monday–Sunday week. The shared calendar changes only after an administrator approves.</p>
-        @if(session('notice'))<p role="status" class="text-emerald-800">{{ session('notice') }}</p>@endif
+        @if(session('notice'))<p data-toast role="status" class="text-emerald-800">{{ session('notice') }}</p>@endif
         @if($errors->any())<p role="alert" class="text-rose-700">{{ $errors->first() }}</p>@endif
 
         <form method="POST" action="{{ route('workday-requests.store') }}" class="space-y-4 rounded-xl bg-white p-6 shadow-sm">
@@ -33,7 +34,7 @@
                         </p>
                     </article>
                 @empty
-                    <p class="p-5 text-slate-600">You have not submitted any workday change requests.</p>
+                    <x-empty-state message="You have not submitted any workday change requests." :href="route('logbook')" action="Open logbook" />
                 @endforelse
             </div>
             {{ $changes->links() }}

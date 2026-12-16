@@ -16,3 +16,10 @@
 - [x] 16. Default afternoon check-in and check-out to PM with independent, editable AM/PM selectors.
 - [x] 17. Add monochrome Word, PDF and Excel previews and downloads with selected records.
 - [x] 18. Configure Docker for Render and verify startup, migrations, health and login locally with PostgreSQL.
+- [x] 19. Design tokens and base components
+- [x] 20. Responsive shell and navigation
+- [x] 21. Account settings and authentication
+- [x] 22. Dashboards
+- [x] 23. Logbook and responsive tables
+- [x] 24. Calendar, modals and feedback
+- [x] 25. Responsive verification and documentation

@@ -1,4 +1,5 @@
 <x-guest-layout>
+    <x-page-header title="Reset password" class="mb-4" />
     <form x-data="{deleting:false,busy:false}" x-ref="entry" @submit.prevent="$refs.confirmation.showModal()" method="POST" action="{{ route('password.store') }}">
         @csrf
         <x-confirm-dialog />

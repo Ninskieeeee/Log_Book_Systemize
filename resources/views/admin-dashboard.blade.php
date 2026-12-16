@@ -3,10 +3,20 @@
         @if(!auth()->user()->password_changed_at)
             <p role="status" class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950">You are using the default password. Please change it in <a class="font-bold underline" href="{{ route('profile.edit') }}#update_password_current_password">Account Settings</a>.</p>
         @endif
-        <a class="inline-block font-semibold underline" href="{{ route('period.edit') }}">Work Period Settings</a>
-        <h1 class="text-2xl font-bold">Attendance overview</h1>
-        <p class="text-sm text-slate-600">Select a name for daily hours. Leave, excuse and absence counts show distinct dates per category.</p>
-        <div tabindex="0" role="region" aria-label="User summaries" class="overflow-x-auto rounded-xl bg-white shadow-sm">
+        <div class="stats">
+            <x-stat-card label="Users" :value="$people->total()" caption="All accounts" icon="users"/>
+            @foreach(['required'=>'Required hours','rendered'=>'Rendered hours','remaining'=>'Remaining hours'] as $key=>$title)
+                <x-stat-card :label="$title" :value="\App\Services\HoursCalculator::format($totals->sum($key))" caption="Users on this page" :icon="$key==='rendered'?'check':'clock'"/>
+            @endforeach
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2>Attendance overview</h2>
+                <p class="text-xs text-slate-600">Select a name for daily hours and downloads.</p>
+            </div>
+            <a class="ui-button w-full bg-navy text-white sm:w-auto" href="{{ route('period.edit') }}">Work Period Settings</a>
+        </div>
+        <x-table-wrapper label="User summaries" class="roster">
             <table class="w-full whitespace-nowrap text-left text-sm tabular-nums">
                 <thead class="bg-rose-50 text-rose-800"><tr>
                     @foreach(['Name','Required','Rendered','Remaining','Progress','Leave','Excuse','Absent','Holidays / Non-working days'] as $heading)
@@ -31,11 +41,11 @@
                             <td class="p-4">{{ $summary['closed'] }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="9" class="p-6 text-center">No registered users.</td></tr>
+                        <tr><td colspan="9" class="p-6 text-center"><x-empty-state message="No registered users." :href="route('admin.users')" action="View users" /></td></tr>
                     @endforelse
                 </tbody>
             </table>
-        </div>
+        </x-table-wrapper>
         {{ $people->links() }}
     </div>
 </x-app-layout>

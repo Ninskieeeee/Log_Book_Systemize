@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <h1 class="mb-5 text-xl font-semibold text-blue-950">Sign in</h1>
+    <x-page-header title="Sign in" class="mb-4" />
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
@@ -27,7 +27,7 @@
         <!-- Remember Me -->
         <div class="block mt-4">
             <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
+                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-navy shadow-sm focus:ring-indigo-500" name="remember">
                 <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
             </label>
         </div>
@@ -45,6 +45,6 @@
         </div>
     </form>
     <p class="mt-6 border-t pt-4 text-center text-sm text-slate-600">
-        New here? <a class="font-semibold text-indigo-700 underline" href="{{ route('register') }}">Create an account</a>
+        New here? <a class="font-semibold text-navy underline" href="{{ route('register') }}">Create an account</a>
     </p>
 </x-guest-layout>
