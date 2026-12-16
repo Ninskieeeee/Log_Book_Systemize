@@ -14,3 +14,5 @@
 - [x] 14. Full test pass, responsive check, README (setup: composer install, npm install, .env, php artisan migrate:fresh --seed, npm run build, php artisan serve), final assumptions list
 - [x] 15. Update absence reason validation, live counter, messages, docs and boundary tests to 15–500 words.
 - [x] 16. Default afternoon check-in and check-out to PM with independent, editable AM/PM selectors.
+- [x] 17. Add monochrome Word, PDF and Excel previews and downloads with selected records.
+- [x] 18. Configure Docker for Render and verify startup, migrations, health and login locally with PostgreSQL.

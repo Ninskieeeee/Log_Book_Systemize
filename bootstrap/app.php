@@ -14,6 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        if (env('RENDER') === true) {
+            $middleware->trustProxies(at: '*', headers: \Illuminate\Http\Request::HEADER_X_FORWARDED_PROTO);
+        }
         $middleware->web(append: [EnsureActive::class, AuthenticateSession::class]);
         $middleware->alias(['admin' => EnsureAdmin::class]);
     })

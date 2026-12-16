@@ -30,6 +30,18 @@ class ExportTest extends TestCase
         ])->assertSessionHasNoErrors();
     }
 
+    public function test_previews_use_filtered_records_and_preserve_download_options(): void
+    {
+        foreach (['docx' => 'Word (.docx)', 'pdf' => 'PDF', 'xlsx' => 'Excel (.xlsx)'] as $format => $label) {
+            $this->post(route('logbook.export'), $this->options + ['preview' => $format, 'reasons' => 0])
+                ->assertOk()->assertSee($label.' preview')->assertSee('Download '.$label)
+                ->assertSee('Niño & Cruz')->assertSee('7:10')->assertSee('4h 51m')
+                ->assertDontSee('Sam Reyes')->assertDontSee('Private')
+                ->assertSee('name="format" value="'.$format.'"', false)
+                ->assertSee('name="reasons" value="0"', false);
+        }
+    }
+
     public function test_real_workbook_contains_only_requested_rows_and_numeric_looking_text_is_safe(): void
     {
         $response = $this->post('/logbook/records/export', $this->options + ['format' => 'xlsx', 'reasons' => 1])->assertDownload();

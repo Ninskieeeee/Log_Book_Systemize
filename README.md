@@ -162,3 +162,27 @@ Word, PDF and Excel show calendar banners, closed dashes and totals for the sele
 - A working day provides eight hours by default, split evenly between AM and PM. Required time is capped at the profile goal. An open period accumulates through today. Blank halves do not generate automatic absences.
 - Saturday and Sunday start closed. Administrators add holidays manually. Historical hours affected by a new closure or period change stay excluded unless the administrator chooses to count them.
 - Exports run in the web request and default to at most 5,000 user-date pairs. Reports can include sensitive personal information. Store them privately.
+
+## Preview a report
+
+Open **Logbook → Download logbook**. Choose dates, scope and whether to include absence reasons. Choose **Preview** beside Word, PDF or Excel. A new tab displays your selected data, with a download button for that format. The preview uses the current records. Downloading runs the report again, so intervening changes can appear.
+
+Word and PDF previews approximate the printed pages. Excel shows expandable worksheets. All three use black text and ruled tables on white. Preview links are private POST requests. Go back to the original tab to change the selection.
+
+## Render deployment
+
+Before public use, resolve the dependency advisories above. Push the Dockerfile, .dockerignore, docker/start.sh and application changes to the connected branch. Create a **Web Service** with the **Docker** runtime and the repository root as the build context. Leave Docker Command empty. The image builds assets with Node, installs PHP dependencies, and starts Apache on the assigned port. Use `/up` for the health check. See [Render Docker instructions](https://render.com/docs/docker).
+
+Set these environment variables in Render. Keep credentials out of Git.
+
+| Variable | Value |
+| --- | --- |
+| APP_URL | Full HTTPS service address |
+| APP_KEY | A persistent key generated once with `php artisan key:generate --show`. Keep the existing key when moving an existing installation. |
+| DB_CONNECTION | `mysql` for a MySQL service or `pgsql` for Render Postgres |
+| DB_URL | The matching persistent database connection URI, including credentials and database name. For Render Postgres use the internal URL. |
+| ADMIN_EMAIL, ADMIN_PASSWORD | Private administrator credentials for a fresh database |
+| SEED_ON_DEPLOY | `true` for first initialization of a new database only. Remove it after successful setup. |
+| MAIL_MAILER | Configure SMTP and sender settings for password recovery before accepting users. |
+
+Startup runs pending migrations. Back up existing databases first. Enabling seeding also runs the repository's Philippine holiday seeder. Local SQLite data does not transfer to Render. A separate database transfer is needed to retain local records. The container filesystem is disposable. Use a single service instance with this startup migration strategy.
