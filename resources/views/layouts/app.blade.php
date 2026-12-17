@@ -6,6 +6,14 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <x-page-title />
+        <script>
+            try {
+                const savedTheme = localStorage.getItem('logbook-theme') || 'system';
+                const dark = savedTheme === 'dark'
+                    || (savedTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+            } catch (_) {}
+        </script>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&amp;display=swap">
 
         <!-- Fonts -->

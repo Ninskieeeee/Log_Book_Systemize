@@ -12,6 +12,23 @@ import passwordInput from "./passwordInput";
 Alpine.data("passwordInput", passwordInput);
 import monthCalendar from "./monthCalendar";
 Alpine.data("monthCalendar", monthCalendar);
+
+const applyLogbookTheme = (theme) => {
+    const dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+};
+
+window.setLogbookTheme = (theme) => {
+    localStorage.setItem('logbook-theme', theme);
+    applyLogbookTheme(theme);
+};
+
+const savedTheme = localStorage.getItem('logbook-theme') || 'system';
+applyLogbookTheme(savedTheme);
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if ((localStorage.getItem('logbook-theme') || 'system') === 'system') applyLogbookTheme('system');
+});
+
 Alpine.start();
 
 const tabs = document.querySelector('.tabs');

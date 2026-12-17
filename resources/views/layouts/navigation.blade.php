@@ -10,7 +10,7 @@
         ['Users','users','admin.users'], ['Workday requests','swap','workday-requests.admin'],
         ['Work period','clock','period.edit'], ['Audit log','audit','admin.audit'],
     ] : [];
-    $tabs = [...$mainLinks, $admin ? $adminLinks[0] : ['Profile','profile','profile.edit']];
+    $tabs = $admin ? [...$mainLinks, $adminLinks[0]] : $mainLinks;
     $current = fn ($route) => request()->routeIs($route)
         || ($route==='dashboard' && request()->routeIs('admin.dashboard'))
         || ($route==='admin.users' && request()->routeIs('admin.summary'));
@@ -21,13 +21,24 @@
         'logbook'=>'Logbook','hours'=>'My Hours',default=>'Dashboard',
     };
 @endphp
-<div x-data="{wide:false}" @keydown.escape.window="wide=false" @resize.window="wide=false">
+<div x-data="{wide:false,collapsed:false}" x-init="
+    collapsed = localStorage.getItem('sidebar-collapsed') === '1';
+    document.documentElement.classList.toggle('sidebar-collapsed', collapsed);
+    $watch('collapsed', value => {
+        localStorage.setItem('sidebar-collapsed', value ? '1' : '0');
+        document.documentElement.classList.toggle('sidebar-collapsed', value);
+    });
+" @keydown.escape.window="wide=false" @resize.window="wide=false">
     <div class="fixed inset-0 z-30 bg-navy/25" x-cloak x-show="wide" @click="wide=false"></div>
     <aside class="sidebar" :class="wide && 'expanded'">
         <div class="flex min-h-16 items-center gap-2 px-2">
-            <a href="{{ route('dashboard') }}" aria-label="Digital Logbook" class="hidden items-center gap-2 text-base font-semibold lg:flex"><x-application-logo class="h-9 w-9"/>Digital Logbook</a>
+            <a href="{{ route('dashboard') }}" aria-label="Digital Logbook" class="hidden min-w-0 flex-1 items-center gap-2 text-base font-semibold lg:flex"><x-application-logo class="h-9 w-9 shrink-0"/><span class="rail-label">Digital Logbook</span></a>
             <button class="flex min-h-11 min-w-11 items-center gap-2 lg:hidden" aria-label="Toggle sidebar" :aria-expanded="wide" @click="wide=!wide">
                 <x-icon name="menu"/><span x-cloak x-show="wide" class="font-semibold">Digital Logbook</span>
+            </button>
+            <button type="button" class="hidden min-h-11 min-w-11 shrink-0 items-center justify-center rounded-control hover:bg-gray-50 lg:flex" @click="collapsed=!collapsed" :aria-label="collapsed ? 'Expand sidebar' : 'Collapse sidebar'" :title="collapsed ? 'Expand sidebar' : 'Collapse sidebar'">
+                <x-icon name="back" x-cloak x-show="!collapsed"/>
+                <x-icon name="next" x-cloak x-show="collapsed"/>
             </button>
         </div>
         <nav aria-label="Main navigation" class="flex-1 space-y-1 overflow-y-auto py-3">
@@ -40,7 +51,6 @@
                 @endif
             @endforeach
         </nav>
-        <div class="border-t py-3"><x-account-menu side /></div>
     </aside>
 </div>
 <div class="workspace sticky top-0 z-20 border-b bg-white">
@@ -50,7 +60,7 @@
     </x-page-header>
 </div>
 <div x-data class="sm:hidden">
-    <nav aria-label="Mobile navigation" class="tabs">
+    <nav aria-label="Mobile navigation" class="tabs {{ $admin ? 'grid-cols-5' : 'grid-cols-4' }}">
         @foreach($tabs as [$label,$icon,$route])
             <x-nav-item :label="$label" :icon="$icon" :route="$route" :active="$current($route)" />
         @endforeach
