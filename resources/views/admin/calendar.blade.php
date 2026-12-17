@@ -5,7 +5,8 @@
     @endphp
     <div class="mx-auto max-w-6xl space-y-5 px-4 py-8 text-blue-950" data-work-calendar="{{ json_encode($calendar->picker()) }}">
         <p data-toast data-calendar-saved hidden role="status">Calendar updated.</p>
-        <header class="flex justify-end">
+        <header class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-slate-600">Select a date to review holidays, closures and make-up workdays.</p>
             @include('admin.calendar-form',['mode'=>'create','item'=>null])
         </header>
         <x-month-calendar :calendar="$calendar" admin />
@@ -23,6 +24,7 @@
         </form>
         </x-filters>
         @if($errors->any())<p role="alert">{{ $errors->first() }}</p>@endif
+        <h2>Calendar entries</h2>
         <div class="divide-y rounded-xl bg-white shadow-sm">
             @forelse($events as $event)
                 <article class="flex flex-wrap items-center gap-4 p-5">

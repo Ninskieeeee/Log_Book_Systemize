@@ -1,5 +1,5 @@
 <details data-export-dates data-start="{{ $min }}" data-end="{{ $max }}" data-today="{{ today()->toDateString() }}" class="mb-5 rounded-xl border border-slate-200 bg-white p-4 text-sm text-blue-950 shadow-sm" @if(old('format')) open @endif>
-    <summary class="cursor-pointer font-semibold">Download logbook</summary>
+    <summary class="cursor-pointer font-semibold"><x-icon name="book" /><span>Download logbook<small class="block font-normal text-slate-600">Export records as Word, PDF or Excel</small></span><x-icon name="next" class="ml-auto"/></summary>
     <form method="post" action="{{ route('logbook.export') }}" class="mt-4 space-y-4"
         x-data="{scope: @js(is_string(old('scope')) ? old('scope') : 'all')}">
         @csrf

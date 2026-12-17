@@ -16,14 +16,13 @@
         @endforeach
         <template x-for="d in days" :key="d.key">
             <button :style="{gridColumnStart:d.weekday}" :aria-label="d.label" :aria-current="d.key===today?'date':null"
-                :class="['working','half','closed'][d.closed]" @click="selected=d.key; $refs.dayDialog.showModal()"
+                :class="d.titles.length && !d.closed ? 'reopened' : ['working','half','closed'][d.closed]" @click="selected=d.key; $refs.dayDialog.showModal()"
                 x-text="d.number"></button>
         </template>
     </div>
-    <details class="relative" @click.outside="$el.open=false" @keydown.escape="$el.open=false">
-        <summary class="w-fit cursor-pointer py-3 font-medium">Legend</summary>
-        <p class="absolute bottom-full rounded-control border bg-white p-3">Outline — Today · Underline — Half day · Strike-through — Non-working day</p>
-    </details>
+    <div class="month-key">
+        <span>Closed</span><span>Partial closure</span><span>Open by adjustment</span><span>Today</span>
+    </div>
     <x-modal x-ref="dayDialog" aria-label="Day details">
         <h2 x-text="day.label"></h2>
         <p class="mt-2" x-text="day.titles.join(' · ')"></p>

@@ -8,17 +8,17 @@
         <x-page-title />
         <script>
             try {
+                document.documentElement.classList.toggle('sidebar-collapsed', localStorage.getItem('sidebar-collapsed') === '1');
                 const savedTheme = localStorage.getItem('logbook-theme') || 'system';
                 const dark = savedTheme === 'dark'
                     || (savedTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
                 document.documentElement.dataset.theme = dark ? 'dark' : 'light';
             } catch (_) {}
         </script>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&amp;display=swap">
-
         <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet" />
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])

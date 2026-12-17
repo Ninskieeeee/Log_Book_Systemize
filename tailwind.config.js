@@ -11,12 +11,13 @@ export default {
 
     theme: {
         extend: {
-            colors: { navy: '#182854', accent: '#f26d91' },
-            borderRadius: { control: '10px', card: '12px' },
-            maxWidth: { page: '1200px' },
-            fontSize: { body: ['14px', '1.5'], section: ['16px', '1.5'] },
+            colors: { navy: '#121a2e', accent: '#2f5fe3' },
+            borderRadius: { control: '12px', card: '18px' },
+            maxWidth: { page: '1400px' },
+            fontSize: { body: ['15px', '1.55'], section: ['20px', '1.35'] },
             fontFamily: {
-                sans: ['Inter', ...defaultTheme.fontFamily.sans],
+                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                serif: ['Newsreader', 'Georgia', ...defaultTheme.fontFamily.serif],
             },
         },
     },

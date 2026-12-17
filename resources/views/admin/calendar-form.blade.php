@@ -18,7 +18,7 @@
         @method($method)
         @if($mode==='weekdays')
             <h2 class="font-bold">Default non-working weekdays</h2>
-            <div class="my-4 flex flex-wrap gap-4">
+            <div class="weekday-options my-4 flex flex-wrap gap-2">
                 @foreach(['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] as $day)
                     <label><input type="checkbox" name="weekdays[]" value="{{ $loop->iteration }}" @checked(in_array($loop->iteration,$settings->weekdays))> {{ $day }}</label>
                 @endforeach

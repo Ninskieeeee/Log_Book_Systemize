@@ -19,14 +19,17 @@ const applyLogbookTheme = (theme) => {
 };
 
 window.setLogbookTheme = (theme) => {
-    localStorage.setItem('logbook-theme', theme);
+    Alpine.store('appearance').mode = theme;
+    try { localStorage.setItem('logbook-theme', theme); } catch {}
     applyLogbookTheme(theme);
 };
 
-const savedTheme = localStorage.getItem('logbook-theme') || 'system';
-applyLogbookTheme(savedTheme);
+let initialMode = 'system';
+try { initialMode = localStorage.getItem('logbook-theme') || 'system'; } catch {}
+Alpine.store('appearance', { mode:initialMode });
+applyLogbookTheme(initialMode);
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    if ((localStorage.getItem('logbook-theme') || 'system') === 'system') applyLogbookTheme('system');
+    if (Alpine.store('appearance').mode === 'system') applyLogbookTheme('system');
 });
 
 Alpine.start();

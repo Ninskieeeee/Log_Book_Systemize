@@ -4,6 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <x-page-title :status="$status" />
+    <script>
+        try {
+            const savedTheme = localStorage.getItem('logbook-theme') || 'system';
+            const dark = savedTheme === 'dark'
+                || (savedTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch (_) {}
+    </script>
     @vite('resources/css/app.css')
 </head>
 <body class="grid min-h-screen place-items-center bg-slate-50 px-6 text-blue-950">

@@ -191,7 +191,7 @@ Startup runs pending migrations. Back up existing databases first. Enabling seed
 
 Shared Blade components live in `resources/views/components`. Use `x-page-header` in the layout, `x-card` and `x-stat-card` for content, and `x-button`, `x-input`, `x-badge`, `x-empty-state`, `x-table-wrapper`, `x-nav-item` and `x-modal` for controls and feedback. Tailwind tokens live in `tailwind.config.js` and responsive styles in `resources/css/app.css`.
 
-Below 640px, navigation uses bottom tabs and dialogs open as sheets. Tablets use an expandable rail and desktops use a sidebar from 1024px. The user Calendar tab opens the existing workday request page. Select a date to prefill the request. Admins can start an adjustment from their calendar.
+Below 640px, navigation uses bottom tabs and dialogs open as sheets. Tablets use an expandable rail and desktops use a sidebar from 1024px. The sidebar edge button switches between full labels and icons. Desktop remembers this preference. The profile menu sits at the bottom of the sidebar and moves to the top right on phones. Select Light, Dark or System in the header or in the mobile profile menu. The user Calendar tab opens the existing workday request page. Select a date to prefill the request. Admins can start an adjustment from their calendar.
 
 Build the interface from the project root with the following commands. No database migration or seeding is needed for the redesign.
 

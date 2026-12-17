@@ -8,7 +8,6 @@
     :class="dark ? 'theme-toggle-dark' : 'theme-toggle-light'"
     role="switch"
 >
-    <span class="theme-toggle-label" x-text="dark ? 'Dark mode' : 'Light mode'"></span>
     <span class="theme-toggle-knob">
         <svg x-cloak x-show="!dark" aria-hidden="true" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="4"></circle>
@@ -19,4 +18,5 @@
             <path d="m17 3 .5 1.5L19 5l-1.5.5L17 7l-.5-1.5L15 5l1.5-.5L17 3Z"></path>
         </svg>
     </span>
+    <span class="theme-toggle-label" x-text="dark ? 'Dark' : 'Light'"></span>
 </button>
